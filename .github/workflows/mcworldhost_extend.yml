@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       budget_min:
-        description: '本轮预算分钟数（默认 10，整个任务最多 15 分钟）'
+        description: '本轮预算分钟数（默认 20，整个任务最多 30 分钟）'
         required: false
         default: '20'
 
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   extend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
