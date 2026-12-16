@@ -1,13 +1,11 @@
 name: MCWorldHost Extend (ad → +24h)
 
 # /dashboard/extend 看广告免费续 24 小时（2026-12-03 改版上线，每日 8 次）。
-# 每 6 小时独立定时或手动触发；不依赖其他站点任务。
+# Cloudflare Worker 每天北京时间 08:12 派发，也支持手动触发。
 # 出口必须走 WARP：机房 IP 拿不到广告，服务端不计续期（AFK 时代实证）。
 # 每次续期都以 RSC runtimeExpiresAt 真实推进为准，不伪造状态。
 
 on:
-  schedule:
-    - cron: '53 */6 * * *'
   workflow_dispatch:
     inputs:
       budget_min:
