@@ -11,7 +11,7 @@ on:
       budget_min:
         description: '本轮预算分钟数（默认 10，整个任务最多 15 分钟）'
         required: false
-        default: '10'
+        default: '20'
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   extend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
