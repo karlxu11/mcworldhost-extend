@@ -96,3 +96,22 @@ jobs:
             mcwh_debug_*.png
             mcwh_debug_*.txt
           if-no-files-found: ignore
+
+      - name: Telegram notify
+        if: always()
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$TG_BOT_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then
+            echo "::warning::TG_BOT_TOKEN/TG_CHAT_ID Secret 未设置，跳过 Telegram 通知"
+            exit 0
+          fi
+          if [ "$JOB_STATUS" = "success" ]; then ICON="✅"; else ICON="❌"; fi
+          TEXT="$ICON MCWorldHost 续期跑完：$JOB_STATUS
+          仓库：${{ github.repository }}
+          运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -fsS -X POST "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" > /dev/null && echo "Telegram 通知已发送" || echo "::warning::Telegram 通知发送失败"
