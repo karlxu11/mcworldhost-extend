@@ -96,6 +96,13 @@ jobs:
           MCWH_EXTEND_BUDGET_MIN: ${{ github.event.inputs.budget_min || '10' }}
         run: python mcwh_extend.py
 
+      - name: Auto-start if offline
+        if: always()
+        env:
+          MCWH_EMAIL: ${{ secrets.MCWH_EMAIL }}
+          MCWH_PASSWORD: ${{ secrets.MCWH_PASSWORD }}
+          MCWH_PROXY: ${{ env.WARP_OK == '1' && 'socks5://127.0.0.1:40000' || '' }}
+        run: python mcwh_start.py
       - name: Upload snapshots
         if: always()
         uses: actions/upload-artifact@v4
