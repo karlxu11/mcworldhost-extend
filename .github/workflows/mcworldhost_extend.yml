@@ -63,10 +63,19 @@ jobs:
             fi
           fi
 
-          nohup ./wireproxy -c wgcf-profile.conf > /tmp/warp/wireproxy.log 2>&1 &
+          cp wgcf-profile.conf wgcf-profile.base.conf
           ok=0
-          for i in $(seq 1 25); do
-            if curl -fsS --max-time 6 -x socks5h://127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace > /tmp/warp/trace; then ok=1; break; fi
+          for port in 2408 500 1701 4500 4443 8443 53; do
+            sed -E "s#^(Endpoint = [^:]+:)[0-9]+#\\1${port}#" wgcf-profile.base.conf > wgcf-profile.conf
+            echo "尝试 WARP endpoint 端口 ${port}"
+            nohup ./wireproxy -c wgcf-profile.conf > /tmp/warp/wireproxy.log 2>&1 &
+            WPID=$!
+            for i in $(seq 1 8); do
+              if curl -fsS --max-time 5 -x socks5h://127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace > /tmp/warp/trace 2>/dev/null; then ok=1; break; fi
+              sleep 1
+            done
+            if [ "$ok" = "1" ]; then echo "WARP 端口 ${port} 连通"; break; fi
+            kill $WPID 2>/dev/null || true
             sleep 1
           done
           if [ "$ok" = "1" ]; then
@@ -74,7 +83,7 @@ jobs:
             echo "=== WARP trace ==="
             grep -E '^(ip|loc|warp)=' /tmp/warp/trace
           else
-            echo "::warning::WARP 未连上，本轮退回直连（大概率不计续期）"
+            echo "::warning::WARP 全部端口未连上，本轮退回直连（大概率不计续期）"
             echo "WARP_OK=0" >> $GITHUB_ENV
             tail -20 /tmp/warp/wireproxy.log
           fi
