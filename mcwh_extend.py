@@ -95,7 +95,16 @@ def click_start_ad(page, wait_seconds=120):
         try:
             if btn.is_enabled():
                 btn.scroll_into_view_if_needed(timeout=5000)
-                btn.click(timeout=8000)
+                try:
+                    btn.click(timeout=8000)
+                except Exception:
+                    # 2026-12-21 实测：按钮 enabled 但普通 click 反复 Timeout
+                    # （广告/遮罩层拦截命中测试）。退 force click，再退 JS click。
+                    log("Start ad 普通点击超时，改 force/JS 点击")
+                    try:
+                        btn.click(timeout=5000, force=True)
+                    except Exception:
+                        btn.evaluate("el => el.click()")
                 return True
         except Exception as exc:
             log(f"Start ad 点击异常: {type(exc).__name__}")
