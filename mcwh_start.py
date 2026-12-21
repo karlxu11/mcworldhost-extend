@@ -46,9 +46,13 @@ def read_status(page):
 
 
 def click_start(page):
-    btn = page.get_by_role("button", name=re.compile(r"^start$", re.I)).first
+    # 用户 2026-12-21 定：不用先判 offline，直接点 Restart；
+    # Restart 不可用（offline 时大概率禁用）再退 Start。
+    btn = page.get_by_role("button", name=re.compile(r"^restart$", re.I)).first
+    if not btn.count() or not btn.is_enabled():
+        btn = page.get_by_role("button", name=re.compile(r"^start$", re.I)).first
     if not btn.count():
-        btn = page.locator("button", has_text=re.compile(r"^\s*start\s*$", re.I)).first
+        btn = page.locator("button", has_text=re.compile(r"^\s*(restart|start)\s*$", re.I)).first
     if not btn.count() or not btn.is_enabled():
         return False
     btn.scroll_into_view_if_needed(timeout=5000)
@@ -82,9 +86,6 @@ def main():
         page.wait_for_timeout(6000)
         status = read_status(page)
         log(f"当前状态: {status}")
-        if status == "RUNNING":
-            log("已在运行，无需拉起")
-            return 0
         if status in ("STARTING",):
             log("正在启动中，等待 RUNNING")
         elif not click_start(page):
@@ -92,7 +93,7 @@ def main():
             _debug_snapshot(page, "start_no_button")
             return 2
         else:
-            log("已点击 Start，等待 RUNNING")
+            log("已点击 Restart/Start，等待 RUNNING")
         deadline = time.time() + 300
         while time.time() < deadline:
             page.wait_for_timeout(15000)
