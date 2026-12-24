@@ -101,16 +101,6 @@ jobs:
           MCWH_PASSWORD: ${{ secrets.MCWH_PASSWORD }}
           MCWH_PROXY: ${{ env.WARP_OK == '1' && 'socks5://127.0.0.1:40000' || '' }}
         run: python mcwh_start.py
-      - name: Upload snapshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcwh-extend
-          path: |
-            mcwh_debug_*.png
-            mcwh_debug_*.txt
-          if-no-files-found: ignore
-
       - name: Telegram notify
         if: always()
         env:
